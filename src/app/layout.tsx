@@ -1,12 +1,66 @@
 import "./globals.css";
+import type { Metadata } from 'next';
 import Sidebar from '@/components/SideBar';
 import ContestBanner from '@/components/ContestBanner';
 import { AuthProvider } from '@/context/AuthContext'
 
-export const metadata = {
-  title: 'BQT Online Judge',
-  description: 'Banh Quy Team Online Judge',
-  icons: { icon: 'assets/web-icon.png' },
+// ── Change this if you add a custom domain ──
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bqtoj.vercel.app'
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'BQT Online Judge',
+    template: '%s | BQTOJ',
+  },
+  description:
+    'Luyện tập lập trình thi đấu, giải bài tập thuật toán, và tham gia các kỳ thi rated trên BanhQuyTeam Online Judge.',
+  keywords: [
+    'online judge', 'competitive programming', 'lập trình thi đấu',
+    'thuật toán', 'BQT', 'BQTOJ', 'BanhQuyTeam',
+    'C++', 'Python', 'Elo rating', 'contest',
+  ],
+  authors: [{ name: 'BanhQuyTeam' }],
+  creator: 'BanhQuyTeam',
+  icons: { icon: '/assets/web-icon.png' },
+  openGraph: {
+    type: 'website',
+    locale: 'vi_VN',
+    url: SITE_URL,
+    siteName: 'BQT Online Judge',
+    title: 'BQT Online Judge',
+    description:
+      'Luyện tập lập trình thi đấu, giải bài tập thuật toán, và tham gia các kỳ thi rated trên BanhQuyTeam Online Judge.',
+    images: [
+      {
+        url: '/assets/web-icon.png',
+        width: 512,
+        height: 512,
+        alt: 'BQT Online Judge logo',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary',
+    title: 'BQT Online Judge',
+    description:
+      'Competitive programming training & rated contests — BanhQuyTeam Online Judge.',
+    images: ['/assets/web-icon.png'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+      'max-video-preview': -1,
+    },
+  },
+  alternates: {
+    canonical: SITE_URL,
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
