@@ -30,15 +30,16 @@ type Contest = {
 
 export default async function Page() {
   const sb = getSupabase()
-  const nowIso = new Date().toISOString()
-
-  // ── Fetch contests + leaderboard data in parallel ──
   const now = new Date()
+  const nowMs = now.getTime()
+  const nowIso = now.toISOString()
+
+  // ── Fetch contests + leaderboard + recent posts in parallel ──
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
   const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString()
   const monthLabel = now.toLocaleString('en-US', { month: 'long' })
 
-  const [contestRes, rankRes, subsRes] = await Promise.all([
+  const [contestRes, rankRes, subsRes, postsRes] = await Promise.all([
     sb
       .from('contests')
       .select('*')
@@ -56,6 +57,11 @@ export default async function Page() {
       .lt('problem_id', 1_000_000_000)
       .gte('created_at', monthStart)
       .lt('created_at', monthEnd),
+    sb
+      .from('posts')
+      .select('id, title, slug, summary, tags, username, created_at')
+      .order('created_at', { ascending: false })
+      .limit(5),
   ])
 
   // ── Classify contests ──
@@ -135,6 +141,15 @@ export default async function Page() {
     avatarUrl: avatarLookup[s.username] ?? '',
   }))
 
+  const initialRecentPosts = (postsRes.data ?? []).map((p: any) => ({
+    slug: (p.slug ?? String(p.id)) as string,
+    title: p.title as string,
+    summary: (p.summary ?? null) as string | null,
+    username: p.username as string,
+    created_at: p.created_at as string,
+    tags: (p.tags ?? null) as string[] | null,
+  }))
+
   return (
     <HomePage
       initialUpcoming={upcoming}
@@ -143,6 +158,8 @@ export default async function Page() {
       initialTopRanking={initialTopRanking}
       initialTopAC={initialTopAC}
       initialMonthLabel={monthLabel}
+      initialNowMs={nowMs}
+      initialRecentPosts={initialRecentPosts}
     />
   )
 }

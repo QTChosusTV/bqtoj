@@ -30,27 +30,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // ── Dynamic: problems ──
   const { data: problems } = await sb
     .from('problems')
-    .select('id, updated_at')
+    .select('id, created_at')
     .order('id', { ascending: true })
     .limit(5000)
 
   const problemRoutes: MetadataRoute.Sitemap = (problems ?? []).map((p) => ({
     url: `${SITE_URL}/problems/${p.id}`,
-    lastModified: p.updated_at ? new Date(p.updated_at) : undefined,
+    lastModified: p.created_at ? new Date(p.created_at) : undefined,
     changeFrequency: 'weekly' as const,
     priority: 0.7,
   }))
 
   // ── Dynamic: blog posts ──
-  const { data: blogs } = await sb
-    .from('blogs')
-    .select('id, updated_at')
-    .order('id', { ascending: true })
+  const { data: posts } = await sb
+    .from('posts')
+    .select('id, slug, created_at')
+    .order('created_at', { ascending: false })
     .limit(2000)
 
-  const blogRoutes: MetadataRoute.Sitemap = (blogs ?? []).map((b) => ({
-    url: `${SITE_URL}/blog/${b.id}`,
-    lastModified: b.updated_at ? new Date(b.updated_at) : undefined,
+  const blogRoutes: MetadataRoute.Sitemap = (posts ?? []).map((b) => ({
+    url: `${SITE_URL}/blog/${encodeURIComponent(b.slug ?? String(b.id))}`,
+    lastModified: b.created_at ? new Date(b.created_at) : undefined,
     changeFrequency: 'weekly' as const,
     priority: 0.6,
   }))

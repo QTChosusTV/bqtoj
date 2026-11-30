@@ -34,6 +34,15 @@ type TopACUser = {
   avatarUrl: string;
 };
 
+export type RecentPost = {
+  slug: string;
+  title: string;
+  summary?: string | null;
+  username: string;
+  created_at: string;
+  tags: string[] | null;
+};
+
 export type HomeProps = {
   initialUpcoming: Contest[];
   initialOngoing: Contest[];
@@ -41,6 +50,8 @@ export type HomeProps = {
   initialTopRanking: LeaderboardUser[];
   initialTopAC: TopACUser[];
   initialMonthLabel: string;
+  initialNowMs: number;
+  initialRecentPosts: RecentPost[];
 };
 
 function RankRow({
@@ -117,6 +128,8 @@ export default function HomePage({
   initialTopRanking,
   initialTopAC,
   initialMonthLabel,
+  initialNowMs,
+  initialRecentPosts,
 }: HomeProps) {
   const { username, email } = useAuth();
 
@@ -125,7 +138,7 @@ export default function HomePage({
   const [past, setPast] = useState<Contest[]>(initialPast);
   const [elo, setElo] = useState<number>(0);
   const [myAvatarUrl, setMyAvatarUrl] = useState<string>('');
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [nowMs, setNowMs] = useState<number>(initialNowMs);
   const [topRanking, setTopRanking] = useState<LeaderboardUser[]>(initialTopRanking);
   const [topAC, setTopAC] = useState<TopACUser[]>(initialTopAC);
   const [loadingRankings, setLoadingRankings] = useState(false);
@@ -225,7 +238,9 @@ export default function HomePage({
     let active = true;
 
     async function loadLeaderboards() {
-      setLoadingRankings(true);
+      if (initialTopRanking.length === 0 && initialTopAC.length === 0) {
+        setLoadingRankings(true);
+      }
 
       const now = new Date();
       const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
@@ -393,34 +408,39 @@ export default function HomePage({
     );
   };
 
-  // Guest gate
-  if (!email) {
-    return (
-      <main className="max-w-xl mx-auto px-6 py-16 text-zinc-100">
-        <div className="bg-[#111111] border border-zinc-800 rounded-lg p-8">
-          <div className="flex items-center gap-3 mb-5">
+  const eloClass = getEloClass(elo);
+
+  return (
+    <main className="max-w-7xl mx-auto px-5 py-6 text-zinc-100 space-y-6">
+      {/* Top Strip: Signed-in User or Guest Welcome */}
+      {!email ? (
+        <header className="bg-[#111111] border border-zinc-800 rounded-lg p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
             <Image
               src="/assets/web-icon.png"
               alt="BQTOJ"
-              width={40}
-              height={40}
+              width={44}
+              height={44}
               className="rounded-lg shrink-0"
             />
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-zinc-50">
+            <div className="min-w-0">
+              <h1 className="text-lg font-bold tracking-tight text-zinc-50">
                 BanhQuyTeam Online Judge
               </h1>
-              <p className="text-xs text-zinc-400">
-                Competitive programming training &amp; rated contests
+              <p className="text-xs text-zinc-400 mt-0.5">
+                Competitive programming training, problem sets, blogs &amp; rated contests.
               </p>
             </div>
           </div>
 
-          <p className="text-sm text-zinc-300 leading-relaxed mb-6">
-            Sign in to submit C++ and Python solutions, join live rated contests, and track your Elo progression across problem sets.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/problemset"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-md border border-zinc-700 bg-zinc-950 text-zinc-200 hover:bg-zinc-900 transition-colors duration-150 motion-reduce:transition-none"
+            >
+              Browse problems
+              <ArrowRight className="w-4 h-4" />
+            </Link>
             <Link
               href="/login"
               className="px-4 py-2 text-sm font-medium rounded-md bg-zinc-100 text-zinc-950 hover:bg-zinc-200 transition-colors duration-150 motion-reduce:transition-none"
@@ -434,71 +454,64 @@ export default function HomePage({
               Create an account
             </Link>
           </div>
-        </div>
-      </main>
-    );
-  }
-
-  const eloClass = getEloClass(elo);
-
-  return (
-    <main className="max-w-7xl mx-auto px-5 py-6 text-zinc-100 space-y-6">
-      {/* Top User Strip */}
-      <header className="bg-[#111111] border border-zinc-800 rounded-lg p-5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <Link
-            href={username ? `/user/${encodeURIComponent(username)}` : '/settings'}
-            prefetch={false}
-            className="shrink-0"
-          >
-            <UserAvatar
-              username={username || email}
-              avatarUrl={myAvatarUrl}
-              size={48}
-            />
-          </Link>
-
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <Image
-                src={`/assets/ranks/${eloClass}.png`}
-                alt={eloClass}
-                width={20}
-                height={20}
-                className="shrink-0"
+        </header>
+      ) : (
+        <header className="bg-[#111111] border border-zinc-800 rounded-lg p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <Link
+              href={username ? `/user/${encodeURIComponent(username)}` : '/settings'}
+              prefetch={false}
+              className="shrink-0"
+            >
+              <UserAvatar
+                username={username || email}
+                avatarUrl={myAvatarUrl}
+                size={48}
               />
-              <Link
-                href={username ? `/user/${encodeURIComponent(username)}` : '/settings'}
-                prefetch={false}
-                className={`text-base font-bold hover:underline truncate ${eloClass}`}
-              >
-                {username}
-              </Link>
-              <span className="text-sm font-semibold tabular-nums text-zinc-300">
-                ({elo})
-              </span>
-            </div>
-            <p className="text-xs text-zinc-400 truncate mt-0.5">{email}</p>
-          </div>
-        </div>
+            </Link>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href="/problemset"
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-md bg-zinc-100 text-zinc-950 hover:bg-zinc-200 transition-colors duration-150 motion-reduce:transition-none"
-          >
-            Browse problems
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-          <Link
-            href="/settings"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border border-zinc-700 bg-zinc-950 text-zinc-200 hover:bg-zinc-900 transition-colors duration-150 motion-reduce:transition-none"
-          >
-            <Settings className="w-4 h-4" />
-            Settings
-          </Link>
-        </div>
-      </header>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <Image
+                  src={`/assets/ranks/${eloClass}.png`}
+                  alt={eloClass}
+                  width={20}
+                  height={20}
+                  className="shrink-0"
+                />
+                <Link
+                  href={username ? `/user/${encodeURIComponent(username)}` : '/settings'}
+                  prefetch={false}
+                  className={`text-base font-bold hover:underline truncate ${eloClass}`}
+                >
+                  {username}
+                </Link>
+                <span className="text-sm font-semibold tabular-nums text-zinc-300">
+                  ({elo})
+                </span>
+              </div>
+              <p className="text-xs text-zinc-400 truncate mt-0.5">{email}</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/problemset"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-md bg-zinc-100 text-zinc-950 hover:bg-zinc-200 transition-colors duration-150 motion-reduce:transition-none"
+            >
+              Browse problems
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/settings"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border border-zinc-700 bg-zinc-950 text-zinc-200 hover:bg-zinc-900 transition-colors duration-150 motion-reduce:transition-none"
+            >
+              <Settings className="w-4 h-4" />
+              Settings
+            </Link>
+          </div>
+        </header>
+      )}
 
       {/* Main Asymmetric Dashboard: Contests (left) + Rankings & Support (right) */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
@@ -624,6 +637,67 @@ export default function HomePage({
               </div>
             )}
           </section>
+
+          {/* Recent Blog Posts */}
+          {initialRecentPosts.length > 0 && (
+            <section className="bg-[#111111] border border-zinc-800 rounded-lg p-4">
+              <div className="flex items-baseline justify-between gap-2 pb-2.5 mb-2 border-b border-zinc-800">
+                <h2 className="text-sm font-semibold text-zinc-100">
+                  Recent Posts
+                </h2>
+                <Link
+                  href="/blogs"
+                  prefetch={false}
+                  className="text-xs text-zinc-400 hover:text-zinc-100 underline underline-offset-4 transition-colors duration-150 motion-reduce:transition-none"
+                >
+                  All
+                </Link>
+              </div>
+
+              <div className="space-y-2">
+                {initialRecentPosts.map((post) => (
+                  <Link
+                    key={post.slug}
+                    href={`/blog/${encodeURIComponent(post.slug)}`}
+                    prefetch={false}
+                    className="block px-2 py-2 rounded-md hover:bg-zinc-900 transition-colors duration-150 motion-reduce:transition-none"
+                  >
+                    <div className="text-sm font-medium text-zinc-100 truncate">
+                      {post.title}
+                    </div>
+                    {post.summary && (
+                      <p className="text-xs text-zinc-400 mt-0.5 line-clamp-2">
+                        {post.summary}
+                      </p>
+                    )}
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-xs text-zinc-400">
+                        {post.username}
+                      </span>
+                      <span className="text-xs text-zinc-500">·</span>
+                      <span className="text-xs text-zinc-500">
+                        {new Date(post.created_at).toLocaleDateString('vi-VN', {
+                          timeZone: 'Asia/Ho_Chi_Minh',
+                        })}
+                      </span>
+                    </div>
+                    {post.tags && post.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1.5">
+                        {post.tags.slice(0, 3).map((tag) => (
+                          <span
+                            key={tag}
+                            className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Support BQTOJ */}
           <section className="bg-[#111111] border border-zinc-800 rounded-lg p-4">

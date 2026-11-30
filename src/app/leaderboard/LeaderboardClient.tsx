@@ -109,10 +109,14 @@ function CalibrationIndicator({ count }: { count: number }) {
   )
 }
 
-export default function LeaderboardPage() {
+export type LeaderboardProps = {
+  initialUsers: LeaderboardUser[]
+}
+
+export default function LeaderboardPage({ initialUsers }: LeaderboardProps) {
   const { username: currentUsername } = useAuth()
-  const [users, setUsers] = useState<LeaderboardUser[]>([])
-  const [loading, setLoading] = useState(true)
+  const [users, setUsers] = useState<LeaderboardUser[]>(initialUsers)
+  const [loading, setLoading] = useState(false)
   const [search, setSearch] = useState('')
   const [filterMode, setFilterMode] = useState<'all' | 'calibrated'>('all')
 
@@ -120,7 +124,7 @@ export default function LeaderboardPage() {
     let active = true
 
     async function fetchData() {
-      setLoading(true)
+      if (initialUsers.length === 0) setLoading(true)
       const [lbRes, usersRes] = await Promise.all([
         supabase.from('leaderboard').select('username, elo, history'),
         supabase.from('public_users').select('username, avatar_url'),
