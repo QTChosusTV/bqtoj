@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/utils/supabaseClient'
 import Link from 'next/link'
+import { ELO_TIERS, getEloClass, getEloColor } from '@/utils/eloDisplay';
 import Image from 'next/image'
 
 const PAGE_SIZE = 10
@@ -76,6 +77,8 @@ export default function PastContestPage({ params }: { params: { page: string } }
     const eloMin = contest.elo_min ?? 0
     const eloMax = contest.elo_max ?? 9999
     const iconsInRange = eloRanks.filter(rank => rank.min >= eloMin && rank.min <= eloMax)
+    const colorEloMin = getEloClass(eloMin)
+    const colorEloMax = getEloClass(eloMax)
 
     return (
       <Link
@@ -91,16 +94,19 @@ export default function PastContestPage({ params }: { params: { page: string } }
 
             <div className="flex items-center gap-2 mt-2">
               <span className="text-neutral-400 text-sm">Rated:</span>
-              {iconsInRange.map(rank => (
-                <Image
-                  key={rank.class}
-                  src={`/assets/ranks/${rank.class}.png`}
-                  alt={rank.class}
-                  width={22}
-                  height={22}
-                  className="inline-block"
-                />
-              ))}
+              <span className="text-[14px] font-semibold">
+                  {eloMin <= 0? (
+                    eloMax <= 0? ("Unrated") : (eloMax >= 5000? <span className={`text-[14px] font-semibold ` + getEloClass(2800)}>Everyone</span> : 
+                    <>
+                      <span className={colorEloMin}>{eloMin}</span> - <span className={colorEloMax}>{eloMax}</span>
+                    </>
+                  )
+                ) :
+                  <>
+                    <span className={colorEloMin}>{eloMin}</span> - <span className={colorEloMax}>{eloMax}</span>
+                  </>
+                }
+              </span>
             </div>
 
             <p className="text-neutral-500 text-xs mt-2">

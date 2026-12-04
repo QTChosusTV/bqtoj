@@ -256,7 +256,6 @@ export default function HomePage({
           .from('public_submissions')
           .select('username, problem_id')
           .eq('overall', 'Accepted')
-          .lt('problem_id', 1_000_000_000)
           .gte('created_at', monthStart)
           .lt('created_at', monthEnd),
       ]);
@@ -356,9 +355,11 @@ export default function HomePage({
         ? formatTimeLeft(contest.time_end, nowMs)
         : '';
 
-    const iconsInRange = sortedTiers.filter(
+    const colorEloMin = getEloClass(eloMin);
+    const colorEloMax = getEloClass(eloMax);
+    /*const iconsInRange = sortedTiers.filter(
       (r) => r.min >= eloMin && r.min <= eloMax
-    );
+    );*/
 
     const href = contest.link || `/contest/${contest.id}`;
 
@@ -379,16 +380,20 @@ export default function HomePage({
               {contest.name ?? 'Unnamed Contest'}
             </div>
             <div className="mt-2 flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs text-zinc-400 mr-1">Rated:</span>
-              {iconsInRange.map((rank) => (
-                <Image
-                  key={rank.class}
-                  src={`/assets/ranks/${rank.class}.png`}
-                  alt={rank.class}
-                  width={20}
-                  height={20}
-                />
-              ))}
+              <span className="text-sm text-zinc-400 mr-1">Rated:</span>
+              <span className="text-[14px] font-semibold">
+                  {eloMin <= 0? (
+                    eloMax <= 0? ("Unrated") : (eloMax >= 5000? <span className={`text-[14px] font-semibold ` + getEloClass(2800)}>Everyone</span> : 
+                    <>
+                      <span className={colorEloMin}>{eloMin}</span> - <span className={colorEloMax}>{eloMax}</span>
+                    </>
+                  )
+                ) :
+                  <>
+                    <span className={colorEloMin}>{eloMin}</span> - <span className={colorEloMax}>{eloMax}</span>
+                  </>
+                }
+              </span>
             </div>
           </div>
 
@@ -578,7 +583,7 @@ export default function HomePage({
           <section className="bg-[#111111] border border-zinc-800 rounded-lg p-4">
             <div className="flex items-baseline justify-between gap-2 pb-2.5 mb-2 border-b border-zinc-800">
               <h2 className="text-sm font-semibold text-zinc-100">
-                Top Ranking (5+ Contests)
+                Ranking Leaderboard
               </h2>
               <Link
                 href="/leaderboard"
@@ -710,14 +715,9 @@ export default function HomePage({
 
             <div className="bg-white rounded-md p-3 text-center">
               <div className="flex items-center justify-center gap-1.5 mb-2">
-                <span className="text-xs font-bold text-[#004a97] tracking-tight">
-                  BIDV
-                </span>
-                <span className="text-[10px] text-[#004a97]">·</span>
-                <span className="text-xs font-bold">
-                  <span className="text-[#d0021b]">VIET</span>
-                  <span className="text-[#00a651]">QR</span>
-                </span>
+                <span className="text-xs font-bold text-[#004a97] tracking-tight"> </span>
+                <span className="text-[10px] text-[#004a97]"> </span>
+                <span className="text-xs font-bold"> </span>
               </div>
 
               <Image

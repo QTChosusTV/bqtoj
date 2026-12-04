@@ -5,8 +5,8 @@ import ContestBanner from '@/components/ContestBanner';
 import { AuthProvider } from '@/context/AuthContext'
 
 // ── Change this if you add a custom domain ──
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bqtoj.vercel.app'
-
+// const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bqtoj.vercel.app'
+const SITE_URL = 'https://localhost:3000'
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
