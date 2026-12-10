@@ -3,7 +3,6 @@
 'use client'
 export const dynamic = 'force-dynamic'
 
-
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
 import { useParams, useRouter } from 'next/navigation'
@@ -14,6 +13,7 @@ import AnimatedContent from '@/components/reactbits/AnimatedContent/AnimatedCont
 import MarkdownRenderer from "@/components/renderer/MarkdownRenderer"
 import styles from "./ct.module.css"
 import "@/components/renderer/MarkdownRenderer.css";
+import { ELO_TIERS, getEloClass, getEloColor } from '@/utils/eloDisplay';
 
 interface Contest {
   id: number
@@ -192,6 +192,11 @@ export default function ContestPage() {
   if (now < timeStart) buttonText = "Register"
   else if (now >= timeStart && now <= timeEnd) buttonText = "Join Contest"
 
+  const eloMin = contest.elo_min || 0
+  const eloMax = contest.elo_max || 0
+  const colorEloMin = getEloClass(eloMin)
+  const colorEloMax = getEloClass(eloMax)
+
   return (
     <main className="h-screen flex flex-col"> 
 
@@ -223,56 +228,66 @@ export default function ContestPage() {
             Standing
           </Link>
         )}
-      </aside>
+    </aside>
+        <section className="flex-1 p-8 overflow-y-auto">
+          <AnimatedContent
+            distance={50}
+            direction="vertical"
+            duration={0.8}
+            ease="power3.out"
+            initialOpacity={0.0}
+            animateOpacity
+          >
+            <h1 className="text-2xl font-bold mb-2">{contest.name}</h1>
+            <p className="text-gray-400 mb-4">
+              {contest.time_start && <>Start: {new Date(contest.time_start).toLocaleString()} </>}
+              {contest.time_end && <>| End: {new Date(contest.time_end).toLocaleString()}</>}
+            </p>
 
-        
+            <p className="text-yellow-400 mb-4 font-semibold">{countdownText()}</p>
 
-          <section className="flex-1 p-8 overflow-y-auto">
-            <AnimatedContent
-              distance={50}
-              direction="vertical"
-              duration={0.8}
-              ease="power3.out"
-              initialOpacity={0.0}
-              animateOpacity
-            >
-              <h1 className="text-2xl font-bold mb-2">{contest.name}</h1>
-              <p className="text-gray-400 mb-4">
-                {contest.time_start && <>Start: {new Date(contest.time_start).toLocaleString()} </>}
-                {contest.time_end && <>| End: {new Date(contest.time_end).toLocaleString()}</>}
-              </p>
+            <div className="mt-2 flex items-center gap-1 flex-wrap">
+            <span className="text-md text-zinc-400 mr-1">Rated:</span>
+            <span className="text-[16px] font-semibold">
+                {eloMin <= 0? (
+                  eloMax <= 0? ("Unrated") : (eloMax >= 5000? <span className={`text-[16px] font-semibold ` + getEloClass(2800)}>Everyone</span> : 
+                  <>
+                    <span className={colorEloMin}>{eloMin}</span> - <span className={colorEloMax}>{eloMax}</span>
+                  </>
+                )
+              ) :
+                <>
+                  <span className={colorEloMin}>{eloMin}</span> - <span className={colorEloMax}>{eloMax}</span>
+                </>
+              }
+            </span>
+          </div>
 
-              <p className="text-yellow-400 mb-4 font-semibold">{countdownText()}</p>
+            {buttonText && (
+              <button
+                onClick={currUser?.current_contest_id === contest.id ? undefined : handleClick}
+                disabled={currUser?.current_contest_id === contest.id}
+                className={`mt-6 px-4 py-2 rounded text-white ${
+                  currUser?.current_contest_id === contest.id
+                    ? "bg-gray-900 cursor-not-allowed"
+                    : "bg-blue-600 hover:bg-blue-700"
+                }`}
+              >
+                {now < timeStart
+                  ? currUser?.current_contest_id === contest.id
+                    ? "Registered ✅"
+                    : "Register"
+                  : now >= timeStart && now <= timeEnd
+                  ? currUser?.current_contest_id === contest.id
+                    ? "Joined ✅"
+                    : "Join Contest"
+                  : null}
+              </button>
+            )}
 
-              <p className="mb-4 text-gray-300">
-                Elo range: {contest.elo_min ?? '-'} – {contest.elo_max ?? '-'}
-              </p>
-
-              {buttonText && (
-                <button
-                  onClick={currUser?.current_contest_id === contest.id ? undefined : handleClick}
-                  disabled={currUser?.current_contest_id === contest.id}
-                  className={`mt-6 px-4 py-2 rounded text-white ${
-                    currUser?.current_contest_id === contest.id
-                      ? "bg-gray-900 cursor-not-allowed"
-                      : "bg-blue-600 hover:bg-blue-700"
-                  }`}
-                >
-                  {now < timeStart
-                    ? currUser?.current_contest_id === contest.id
-                      ? "Registered ✅"
-                      : "Register"
-                    : now >= timeStart && now <= timeEnd
-                    ? currUser?.current_contest_id === contest.id
-                      ? "Joined ✅"
-                      : "Join Contest"
-                    : null}
-                </button>
-              )}
-
-              <MarkdownRenderer content={contest.descriptions} className="mt-10" />
-            </AnimatedContent>
-          </section>
+            <MarkdownRenderer content={contest.descriptions} className="mt-10" />
+          </AnimatedContent>
+        </section>
       </div>
     </main>
   )
