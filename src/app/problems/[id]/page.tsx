@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { createClient } from '@supabase/supabase-js'
 import ProblemViewPage from './ProblemViewPage'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 30
 
 function getSupabase() {
   return createClient(

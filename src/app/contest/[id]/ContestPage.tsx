@@ -1,7 +1,7 @@
 // ContestPage.tsx
 
 'use client'
-export const dynamic = 'force-dynamic'
+export const revalidate = 10
 
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'

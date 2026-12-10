@@ -3,12 +3,15 @@ import { createClient } from '@supabase/supabase-js'
 import { getDisplayedElo } from '@/utils/eloAccumulation'
 import LeaderboardPage from './LeaderboardClient'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 export const metadata: Metadata = {
   title: 'Leaderboard',
   description:
     'Bảng xếp hạng Elo trên BQT Online Judge — xem thứ hạng và tiến bộ của tất cả thí sinh.',
+  alternates: {
+    canonical: 'https://vercel.app',
+  },
   openGraph: {
     title: 'Leaderboard | BQTOJ',
     description:
