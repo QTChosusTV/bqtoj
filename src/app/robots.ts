@@ -12,6 +12,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/api/',        // internal API routes
           '/hidden/',     // admin / dev pages
+          '/admin/',
           '/login',
           '/register',
           '/post-register',
